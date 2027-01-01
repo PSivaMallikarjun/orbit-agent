@@ -1,5 +1,7 @@
 # Orbit · A self-funding agent prototype
 
+[Open the live Orbit demo](https://orbit-summary-studio-psm.wildcape16.chatgpt.site)
+
 Can a service earn enough from one job to pay for the next? Orbit explores that question with a Python agent that summarizes documents. The default engine ranks sentences locally. The [optional inference path](#revenue-funded-inference) buys a remote AI summary after a customer pays.
 
 **Start with the [local simulator](#local-simulator)** to see the agent make spending decisions without a wallet. The separate [payment pilot](#base-sepolia-x402-testnet-pilot) uses Base Sepolia, a blockchain for testing. Its tokens have no monetary value. No live deployment or income is claimed. Orbit can purchase inference, but does not rent its own host.
@@ -165,6 +167,6 @@ The optional signer runs inside the API process. The application cap cannot prot
 
 ## Sites viewer
 
-The [private hosted viewer](https://orbit-summary-studio-psm.wildcape16.chatgpt.site) runs the standalone browser simulator in [viewer](viewer). It stores queued documents, the latest 100 results and simulated totals in browser storage. Use one tab at a time. Reset demo removes this browser's records. This version works without the Python service and has no access to wallet keys.
+The [public hosted viewer](https://orbit-summary-studio-psm.wildcape16.chatgpt.site) runs the standalone browser simulator in [viewer](viewer). It stores queued documents, the latest 100 results and simulated totals in browser storage. Use one tab at a time. Reset demo removes this browser's records. This version works without the Python service and has no access to wallet keys.
 
 Select Lead capture or Win-back, choose an answer and select Use example to summarize the illustrated campaign. These are interactive examples with illustrative charts. They do not collect leads or send emails. The viewer automatically runs example jobs while visible. Each job spends 10 demo cents and earns 50. Reduced-motion preferences are respected.
