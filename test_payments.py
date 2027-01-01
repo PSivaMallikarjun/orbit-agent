@@ -72,3 +72,50 @@ class Payments(unittest.TestCase):
                 with httpx.Client(transport=httpx.MockTransport(handle)) as client:
                     monitor(client, 'https://example.invalid', payer, recipient)
         self.assertEqual(len(payments), 1)
+
+    def test_revenue_funded_inference(self):
+        import tempfile
+        import httpx
+        from compute import TOKEN
+        from inference import enhance, TRANSFER
+        from x402.schemas.payments import PaymentRequired
+        from x402.schemas.responses import SettleResponse
+        from x402.http.utils import encode_payment_response_header
+
+        account = Account.create()
+        payee = Account.create().address
+        tx = '0x'+'a'*64
+        settings = dict(ORBIT_INFERENCE_KEY=account.key.hex(), ORBIT_ADDRESS=account.address,
+                        ORBIT_MODEL='test', ORBIT_INFERENCE_URL='https://example.invalid/chat',
+                        ORBIT_INFERENCE_PAYEE=payee)
+        transfer = dict(address=TOKEN, topics=[TRANSFER, '0x0', '0x'+account.address[2:].zfill(64)],
+                        data=hex(500000))
+        offer = PaymentRequired(x402_version=2, accepts=[dict(
+            scheme='exact', network=NETWORK, asset=TOKEN, amount='50000',
+            pay_to=payee, max_timeout_seconds=60, extra={'name':'USDC','version':'2'})])
+        payments = []
+
+        def handle(request):
+            if request.url.host == 'sepolia.base.org':
+                result = hex(600000)
+                if b'eth_chainId' in request.content:
+                    result = hex(84532)
+                if b'eth_getTransactionReceipt' in request.content:
+                    result = dict(status='0x1', logs=[transfer])
+                return httpx.Response(200, json={'result':result})
+            if 'payment-signature' not in request.headers:
+                return httpx.Response(402, headers={'payment-required':encode_payment_required_header(offer)})
+            payments.append(True)
+            receipt = SettleResponse(success=True, network=NETWORK, payer=account.address, transaction='test')
+            return httpx.Response(200, headers={'payment-response':encode_payment_response_header(receipt)},
+                                  json={'choices':[{'message':{'content':'AI output'}}]})
+
+        with tempfile.TemporaryDirectory() as folder, patch('inference.DB', folder+'/db'), patch.dict(os.environ, settings):
+            with httpx.Client(transport=httpx.MockTransport(handle)) as client:
+                self.assertEqual(enhance(client, NETWORK, tx, 'Document'), 'AI output')
+                with self.assertRaisesRegex(ValueError, 'duplicate'):
+                    enhance(client, NETWORK, tx, 'Replay')
+                transfer['data'] = '0x1'
+                with self.assertRaisesRegex(ValueError, 'No matching'):
+                    enhance(client, NETWORK, '0x'+'b'*64, 'Underpaid')
+        self.assertEqual(len(payments), 1)

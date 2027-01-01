@@ -1,58 +1,131 @@
-<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Orbit · Agent console</title>
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Orbit — Summary studio</title>
 <style>
-*{box-sizing:border-box}body{margin:auto;max-width:1060px;padding:28px 5%;background:#060c16;color:#eff7ff;font:15px/1.5 system-ui}header,section,.row{display:flex;justify-content:space-between;align-items:center;gap:12px}header{border-bottom:1px solid #203042;padding-bottom:20px}strong{font-size:20px}small,mark{font:12px monospace;color:#77dfff;letter-spacing:1px}mark{background:#10283c;padding:7px;border-radius:5px}h1{font-size:clamp(25px,4vw,39px);letter-spacing:-1px;margin:0}section{margin:30px 0 20px}button{background:#79dfff;color:#041325;padding:11px 17px;font-weight:bold;cursor:pointer;border:0;border-radius:8px}button:hover{filter:brightness(1.12)}#power{background:#17283d;color:white}article,.node{background:linear-gradient(125deg,#122238,#0a1423);border:1px solid #263d55;padding:21px;border-radius:14px}main{position:relative;height:360px;background:radial-gradient(ellipse,#10355b88,transparent 69%),radial-gradient(#253548 1px,transparent 1px) center/21px 21px;border:1px solid #203247;border-radius:17px}main:before{content:'';position:absolute;inset:16% 18% 12%;border:1px dashed #5596bb;border-radius:50%}.node{position:absolute;width:25%;bottom:10%;left:6%;border-color:#345878}.node b{display:block;font-size:26px}.company{top:6%;bottom:auto;left:37.5%}.wallet{left:auto;right:6%}aside{position:absolute;top:48%;left:50%;transform:translateX(-50%);text-align:center;color:#67f6cf}i{display:block;margin:0 auto 10px;width:82px;border-radius:50%;font:bold normal 44px/80px system-ui;color:white;background:radial-gradient(at top,#358bc3,#042342);box-shadow:0 0 45px #008cff88;border:1px solid #75ceff}footer{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:16px 0}textarea{width:100%;resize:vertical;background:#07111e;color:white;border:1px solid #314761;border-radius:7px;padding:13px;font:inherit;margin:15px 0}p,span{color:#a2b6ce;font-size:14px}details{border-top:1px solid #294057;padding:12px 0;overflow-wrap:anywhere}summary{cursor:pointer}#history{max-height:350px;overflow:auto;margin-top:15px}#reset{background:none;color:#abc3dc;padding:0}#result{overflow-wrap:anywhere}
-@media(max-width:700px){footer{grid-template-columns:1fr}.node{width:44%;left:4%;bottom:4%;padding:10px}.wallet{left:auto;right:4%}.company{top:4%;bottom:auto;left:28%}aside{top:35%}main{height:390px}.node b{font-size:21px}small{font-size:11px}}
+*{box-sizing:border-box}body{margin:0;background:#faf9f6;color:#201f20;font:16px/1.5 Arial,sans-serif}
+header,footer,.line,nav{display:flex;align-items:center;justify-content:space-between;gap:14px}
+header,footer{padding:22px 5vw}header{border-bottom:1px solid #dad9d4}
+strong{display:flex;align-items:center;gap:10px;font-size:29px;letter-spacing:-1.6px}
+.logo{display:inline-block;width:34px;height:24px;border:5px solid;border-radius:50%;transform:rotate(-35deg);position:relative}
+.logo:before{content:"";position:absolute;inset:-5px;border:4px solid;border-radius:50%;transform:rotate(70deg)}
+button{font:inherit;background:#201f20;color:white;border:none;border-radius:10px;padding:14px 22px;cursor:pointer;transition:transform .2s}button:hover{transform:translateY(-2px)}button:disabled{opacity:.5}
+.link{color:inherit;background:none;text-decoration:underline;text-underline-offset:4px;padding:5px;font-size:14px}
+.outline{background:transparent;color:inherit;border:1px solid;border-radius:30px;padding:9px 17px;font-size:14px}
+main{display:grid;grid-template-columns:1.1fr 1fr;padding:3vw 5vw;gap:6vw;min-height:calc(100svh - 174px)}
+article{align-self:center;padding:3vw 0 3vw 2vw}
+aside{position:relative;background:#d2c4ff;border-radius:26px;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;padding:30px}
+svg{width:100%;height:auto;max-height:48vh;overflow:visible}
+small,footer,span{font-size:14px}small{letter-spacing:.08em;font-weight:bold}
+h1{font-size:clamp(39px,4.6vw,78px);line-height:1.04;letter-spacing:-.055em;font-weight:500;margin:24px 0}
+p{color:#615e5b;max-width:470px;font-size:18px}
+textarea{width:100%;background:none;border:none;border-bottom:2px solid #393638;font:21px/1.4 inherit;font-family:inherit;font-size:20px;resize:vertical;padding:10px 0;margin-top:20px}
+textarea:focus{outline:none;border-color:#7352b1}
+.actions{display:flex;align-items:center;gap:16px;margin-top:30px;flex-wrap:wrap}
+.actions span{color:#666}
+aside b{display:block;font-size:clamp(23px,2.3vw,40px);font-weight:500;letter-spacing:-.04em}
+aside .line:last-child{border-top:1px solid #211c3338;padding-top:16px}
+#status{background:#ffffff85;padding:6px 13px;border-radius:25px}
+footer{border-top:1px solid #dad9d4;color:#625f5a}
+progress{accent-color:#292725;width:125px;height:7px}
+dialog{width:min(92%,540px);border:none;border-radius:20px;padding:28px;background:#faf9f6}dialog::backdrop{background:#18132866}
+details,.entry{border-top:1px solid #ccc;padding:14px 0}summary{cursor:pointer}
+#answer,details{overflow-wrap:anywhere}#answer{max-height:36vh;overflow:auto}#error{color:#953e31}
+[hidden]{display:none!important}
+@media(max-width:760px){main{grid-template-columns:1fr;gap:22px;padding:6vw}article{padding:4vw 0}aside{padding:19px}svg{height:185px}header{padding:15px 5vw}nav{gap:5px}header span{display:none}footer{flex-wrap:wrap}p{font-size:16px}}
 </style>
-<header><strong style="letter-spacing:3px">◉ ORBIT</strong><mark>SIMULATED USD</mark></header>
-<section><h1>Self-sustaining agent</h1><button id=power></button></section>
-<main>
-<div class="node company"><small>01 / COMPANY</small><b id=earned></b><span id=jobs></span></div>
-<div class="node wallet"><small>02 / WALLET</small><b id=balance></b><span>Available funds</span></div>
-<div class=node><small>03 / COMPUTE</small><b id=spent></b><span>Paid from wallet</span></div>
-<aside><i>A</i><div id=statusText></div></aside>
-</main>
-<footer>
-<article><strong>Summary service</strong><p>Paste a document. The agent selects up to two key sentences and accepts jobs that cover compute.</p>
-<textarea id=source rows=5 maxlength=20000 placeholder="Paste text here…" aria-label="Document"></textarea>
-<div class=row><span id=quote></span><button id=submitJob>Queue job</button></div><p id=result role=status></p></article>
-<article><div class=row><strong>Activity</strong><button id=reset>Reset demo</button></div><button id=fund style="margin-top:12px">Add $1 demo credit</button><div id=history></div></article>
-</footer>
-<span>Local demo · Starts with $0.20 in credit. Each completed job earns $0.50. Python processes jobs in the background. SQLite stores results locally. Activity shows the latest 100 jobs.</span>
+<header><strong><i class="logo"></i>Orbit</strong><nav><span>Local simulator</span><button class="outline" id="activity">Activity ↗</button></nav></header>
+<main><article>
+<small id="step">01 / 03 &nbsp; — &nbsp; DOCUMENT</small>
+<section id="start"><h1>What would you like to summarize?</h1>
+<p>Paste a document and Orbit will pick out up to two key sentences.</p>
+<textarea id="doc" aria-label="Document" placeholder="Type or paste your text here…" rows="3"></textarea>
+<div class="line"><button class="link" id="sample">Try an example</button><span id="count">0 characters</span></div>
+<div class="actions"><button id="next">Review job &nbsp; →</button><span>Ctrl / ⌘ + Enter</span></div></section>
+<section id="review" hidden><h1>Does the job pay for itself?</h1><p id="explain"></p>
+<div class="line entry">Service income <b>+$0.50</b></div><div class="line entry">Compute cost <b id="quote"></b></div><div class="line entry">Net income <b id="net"></b></div>
+<div class="actions"><button id="send">Queue job →</button><button class="link" id="back">Edit document</button></div></section>
+<section id="finish" hidden><h1 id="title">Job queued</h1><p id="answer" role="status"></p>
+<div class="actions"><button id="again">New document →</button><button id="copy" class="link" hidden>Copy summary</button></div></section>
+<div id="error" role="alert"></div></article>
+<aside><div class="line"><small>SIMULATED USD</small><span id="status">Connecting</span></div>
+<svg viewBox="0 0 480 390" aria-hidden="true">
+<defs><radialGradient id="sun" cx=".3" cy=".24" r=".8"><stop stop-color="#ffe89c"/><stop offset=".55" stop-color="#ff8749"/><stop offset="1" stop-color="#ea4330"/></radialGradient>
+<path id="star" d="M0 -24 Q1 -1 20 0 Q1 1 0 24 Q-1 1 -20 0 Q-1 -1 0 -24"/></defs>
+<g transform="translate(240 196) rotate(-32)" stroke="#221b32" fill="none">
+<ellipse rx="244" ry="105" stroke-dasharray="4 6"/>
+<g id="rings"></g><circle r="94" fill="url(#sun)" stroke="none"/>
+<g id="front"></g><circle cx="-233" cy="31" r="12" fill="#241d32"/><circle cx="205" cy="-56" r="17" fill="#f8f5e7"/></g>
+<use href="#star" x="79" y="77"/><use href="#star" x="391" y="299"/><use href="#star" transform="translate(423 272) scale(.45)"/></svg>
+<div class="line"><div>Wallet<b id="balance">—</b></div><div>Earned<b id="earned">—</b></div><div>Compute<b id="cost">—</b></div></div></aside></main>
+<footer><nav><progress id="bar" max="3" value="1"></progress><span id="jobs"></span></nav><button id="power" class="link">Pause agent</button></footer>
+<dialog id="modal"><div class="line"><h2>Activity</h2><button class="outline" id="close">Close</button></div>
+<p>Demo credit and summaries stay on this server. No crypto changes hands here.</p>
+<nav><button id="fund">Add $1 demo credit</button><button class="link" id="reset">Reset demo</button></nav><p id="credit"></p><div id="history"></div></dialog>
 <script>
-const el=id=>document.getElementById(id),money=n=>'$'+(n/100).toFixed(2)
-let state, request=0
+const el=id=>document.getElementById(id),money=n=>'$'+(n/100).toFixed(2),doc=el('doc')
+for(let i=0;i<31;i++){
+ const r=52+i*1.5,x=165+48*Math.sin(i*Math.PI/30),y=i*2-30
+ el('rings').innerHTML+='<ellipse rx="'+x+'" ry="'+r+'" cy="'+y+'"/>'
+ el('front').innerHTML+='<path d="M-'+x+' '+y+'a'+x+' '+r+' 0 0 0 '+2*x+' 0"/>'
+}
+let state,waiting,version=0
+function show(i){
+ ;['start','review','finish'].forEach((id,j)=>el(id).hidden=i!==j)
+ el('bar').value=i+1
+ el('step').textContent='0'+(i+1)+' / 03   —   '+['DOCUMENT','REVIEW','RESULT'][i]
+ el('error').textContent=''
+}
 function draw(s){
- el('earned').textContent=money(s.earned)
+ for(const k of ['balance','earned','cost'])el(k).textContent=money(s[k])
+ const label=!s.on?'Paused':!s.pending?'Ready':s.affordable?'Working':'Low funds'
+ el('status').textContent='● '+label
+ el('power').textContent=s.on?'Pause agent':'Resume agent'
  el('jobs').textContent=s.done+' completed · '+s.pending+' queued'
- el('spent').textContent=money(s.cost)
- el('balance').textContent=money(s.balance)
- el('power').textContent=s.on?'Pause':'Resume'
- el('statusText').textContent=!s.on?'Paused':!s.pending?'● Ready':s.affordable?'● Working':'Low funds'
- if(state?.done===s.done && state.credit===s.credit)return
+ el('credit').textContent='Demo credit '+money(s.credit)+' · Latest 100 results'
+ if(waiting){
+ const job=s.log.find(j=>j.id===waiting)
+ el('title').textContent=job?'Your summary':label==='Ready'?'Check activity':'Job queued'
+ el('answer').textContent=job?job.output:!s.on?'Resume the agent below.':!s.affordable?'Open Activity to add demo credit, or submit a smaller job.':'Orbit is processing your document.'
+ el('copy').hidden=!job
+ if(job)waiting=null
+ }
+ if(state?.done!==s.done){
  const h=el('history');h.replaceChildren()
- s.log.forEach(({output,c,id},i)=>{
- const d=document.createElement('details'),title=document.createElement('summary'),p=document.createElement('p')
- title.textContent='Job '+id+' · +$0.50 income · −'+money(c)+' compute'
- p.textContent=output;d.append(title,p);d.open=i===0;h.append(d)
- })
- h.append('Seed credit +'+money(s.credit))
+ for(const j of s.log){
+ const d=document.createElement('details'),t=document.createElement('summary')
+ t.textContent='Job '+j.id+' · Net +'+money(50-j.c)
+ d.append(t,j.output);h.append(d)
+ }}
+ state=s
 }
-const input=el('source')
-input.oninput=()=>el('quote').textContent=money(10*Math.ceil(Array.from(input.value.trim()).length/1000))+' compute'
 async function sync(action){
- const n=++request,text=input.value
+ const n=++version
  try{
- const response=await fetch('/api',action?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action,text:action==='queue'?text:undefined})}:{})
- const data=await response.json()
- if(!response.ok){el('result').textContent=data.error;return}
- if(action==='queue'&&input.value===text){input.value='';input.oninput()}
- if(action)el('result').textContent=action==='queue'?'Job submitted. Expand a result in Activity to read it.':''
- if(n===request){draw(data);state=data}
- }catch{el('statusText').textContent='Offline'}
+ const res=await fetch('/api',action?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action,text:action==='queue'?doc.value:undefined})}:{})
+ const data=await res.json()
+ if(!res.ok){el('error').textContent=data.error;return}
+ if(action==='queue'){waiting=data.job_id;show(2);el('copy').textContent='Copy summary'}
+ if(n===version)draw(data)
+ }catch{el('status').textContent='Offline';el('error').textContent='Start python3 server.py and open localhost:8765.'}
 }
-el('submitJob').onclick=()=>sync('queue')
+doc.oninput=()=>el('count').textContent=Array.from(doc.value.trim()).length+' characters'
+el('sample').onclick=()=>{doc.value='The city opened a new public library on Saturday. The library offers free workshops and evening study rooms. Volunteers planted trees nearby. Library staff expect the workshops to reach 500 students this year.';doc.oninput();doc.focus()}
+el('next').onclick=()=>{
+ const c=10*Math.ceil(Array.from(doc.value.trim()).length/1000)
+ if(!/[^.!?\s]/.test(doc.value)||c>=50){el('error').textContent='Enter a document of up to 4,000 characters for a positive margin.';return}
+ el('quote').textContent='−'+money(c);el('net').textContent='+'+money(50-c)
+ el('explain').textContent=c>state?.balance?'This job will wait until the simulated wallet has enough credit.':'The simulated fee covers the cost. Orbit keeps the difference for future jobs.'
+ show(1)
+}
+doc.onkeydown=e=>{if((e.ctrlKey||e.metaKey)&&e.key==='Enter')el('next').click()}
+el('back').onclick=()=>show(0)
+el('send').onclick=async()=>{el('send').disabled=true;await sync('queue');el('send').disabled=false}
+el('again').onclick=()=>{waiting=null;doc.value='';doc.oninput();show(0);doc.focus()}
+el('copy').onclick=async()=>{await navigator.clipboard.writeText(el('answer').textContent);el('copy').textContent='Copied'}
+el('activity').onclick=()=>el('modal').showModal()
+el('close').onclick=()=>el('modal').close()
 el('power').onclick=()=>sync(state?.on?'pause':'resume')
 el('fund').onclick=()=>sync('fund')
-el('reset').onclick=()=>{if(confirm('Clear all jobs and restore demo credit?'))sync('reset')}
-input.oninput();sync();setInterval(()=>sync(),1500)
+el('reset').onclick=()=>{if(confirm('Erase all local jobs and reset demo credit?')){el('again').click();sync('reset');el('modal').close()}}
+sync();setInterval(()=>sync(),1500)
 </script></html>

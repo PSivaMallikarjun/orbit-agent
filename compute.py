@@ -21,21 +21,21 @@ RESERVE = 500_000
 DB = Path(__file__).with_name('purchases.sqlite3')
 
 
-def authorize(header, account, recipient, available):
+def authorize(header, account, recipient, available, network=NETWORK, token=TOKEN):
     offer = decode_payment_required_header(header)
     if offer.x402_version != 2 or len(offer.accepts) != 1 or offer.extensions:
         raise ValueError('Expected a single v2 offer')
     item = offer.accepts[0]
     amount = int(item.amount)
-    if not (item.network == NETWORK and item.scheme == 'exact'
-            and item.asset.lower() == TOKEN.lower()
+    if not (item.network == network and item.scheme == 'exact'
+            and item.asset.lower() == token.lower()
             and to_checksum_address(item.pay_to) == recipient
-            and item.extra == {'name': 'USDC', 'version': '2'}
+            and item.extra == {'name': 'USDC' if network == NETWORK else 'USD Coin', 'version': '2'}
             and 0 < item.max_timeout_seconds <= 300
             and 0 < amount <= LIMIT and available - amount >= RESERVE):
         raise ValueError('Quote outside policy')
     client = x402ClientSync()
-    client.register(NETWORK, ExactEvmScheme(EthAccountSigner(account)))
+    client.register(network, ExactEvmScheme(EthAccountSigner(account)))
     return amount, encode_payment_signature_header(client.create_payment_payload(offer))
 
 

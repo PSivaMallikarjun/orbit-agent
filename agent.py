@@ -62,5 +62,5 @@ def transact(action='state', text=''):
         pending = db.execute('SELECT count(*) FROM jobs WHERE output IS NULL').fetchone()[0]
         history = [dict(id=i, output=o, c=c) for i,o,c in db.execute(
             'SELECT id,output,cost FROM jobs WHERE output IS NOT NULL ORDER BY rowid DESC LIMIT 100')]
-        return dict(on=bool(enabled), credit=credit, earned=earned, cost=spent, balance=balance,
+        return dict(job_id=db.execute('SELECT last_insert_rowid()').fetchone()[0] if action=='queue' else None, on=bool(enabled), credit=credit, earned=earned, cost=spent, balance=balance,
                     done=done, pending=pending, affordable=bool(job), log=history)
