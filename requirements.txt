@@ -1,0 +1,2 @@
+x402[evm,fastapi,httpx]==2.32.0
+uvicorn>=0.34,<1
