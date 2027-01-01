@@ -1,18 +1,101 @@
-# Orbit
+# Orbit · A self-funding agent prototype
+
+Can a service earn enough from one job to pay for the next? Orbit explores that question with a Python agent that summarizes documents. It selects up to two sentences by ranking word frequency. It needs no external AI model.
+
+**Start with the [local simulator](#local-simulator)** to see the agent make spending decisions without a wallet. The separate [payment pilot](#base-sepolia-x402-testnet-pilot) uses Base Sepolia, a blockchain for testing. Its tokens have no monetary value. Orbit does not currently earn real income or rent servers.
+
+## Functional architecture
+
+The goal is to sell a useful service, keep enough money in reserve and use the surplus to keep the service online. Here's how the simulator decides which work to do.
+
+```mermaid
+flowchart TD
+    A[Submit a document] --> B{Does the fee exceed the cost?}
+    B -->|No| C[Decline the job]
+    B -->|Yes| D[Queue the job]
+    D --> E{Can the balance cover a queued job?}
+    E -->|No| F[Wait for credit or a cheaper job]
+    F --> E
+    E -->|Yes| G[Run the cheapest affordable job]
+    G --> H[Save summary and record fee and cost together]
+    H --> I[Show result and updated balance]
+    I -->|More work queued| E
+```
+
+### How a small job funds a larger one
+
+A 3,000-character document arrives first. With only 20 cents, Orbit cannot cover its 30-cent cost. A shorter job arrives and changes what Orbit can afford.
+
+| Event | Income | Cost | Balance |
+| --- | ---: | ---: | ---: |
+| Start with demo credit | — | — | 20¢ |
+| Queue the larger job | — | — | 20¢ |
+| Complete a 500-character job | 50¢ | 10¢ | 60¢ |
+| Complete the waiting job | 50¢ | 30¢ | 80¢ |
+
+The two jobs earned 60¢ after simulated compute costs. A real service would also need to cover idle server time, payment fees and failed requests. The simulator assumes every completed job pays.
+
+## Technical architecture
+
+Orbit has three independently started processes. The dashboard controls only the simulator. Both summary services call the same Python function, but the paid endpoint handles requests directly and bypasses the simulated queue.
+
+```mermaid
+flowchart TB
+    subgraph Local["Local simulator"]
+        UI["Browser · agent.html"] <-->|"/api"| API["server.py · port 8765"]
+        API --> Worker["Background worker · agent.py"]
+        Worker <--> Ledger[("orbit.sqlite3")]
+    end
+    subgraph Pilot["Base Sepolia payment pilot"]
+        Client["Customer application"] <-->|"POST /summary"| Paid["FastAPI · paid.py · port 8770"]
+        Paid <-->|"Verify and settle"| Facilitator["x402 facilitator"]
+        Facilitator -->|"Settle test USDC"| Wallet["Test wallet"]
+        Monitor["compute.py · private signer"] -->|"Read balance via RPC"| Wallet
+        Monitor <-->|"Check credits and request top-up"| Provider["External provider adapter required"]
+        Monitor <--> History[("purchases.sqlite3")]
+    end
+    Worker --> Rank["agent.py · summarize"]
+    Paid --> Rank
+```
+
+### What happens during a payment?
+
+1. **Quote.** A customer requests a summary. The API replies with HTTP 402 (Payment Required) and a price of 0.50 test USDC. The x402 protocol lets software read this quote and retry with signed payment authorization.
+2. **Delivery.** The facilitator helps verify and settle the customer's payment. The API returns the summary on success. It needs only the receiving address.
+3. **Compute.** A separate monitor checks provider credits and the wallet balance. Only this process can sign a top-up. The operator must supply a compatible provider adapter. The monitor sees the wallet's total balance, so deposits and customer revenue look the same to it.
+
+### Where to look in the code
+
+| Question | Source |
+| --- | --- |
+| What does the user see? | [Dashboard](agent.html) |
+| What keeps running after the tab closes? | [HTTP server and worker loop](server.py) |
+| How are jobs selected and results stored? | [Agent and SQLite transactions](agent.py) |
+| How does a customer pay? | [Paid summary endpoint](paid.py) |
+| What prevents repeat purchases? | [Spending policy and purchase history](compute.py) |
+| Which behaviors are tested? | [Job tests](test_agent.py) and [mocked payment tests](test_payments.py) |
 
 ## Local simulator
 
-Run `python3 server.py` with Python 3.10+ and open http://127.0.0.1:8765/ in a browser. No packages or keys are needed. Run `python3 -m unittest` for the tests.
+From a terminal with Git and Python 3.10 or later, run the following commands.
 
-The dashboard submits documents to a Python HTTP API. A background worker ranks sentences by word frequency and returns up to two. Keep the server running. Closing the dashboard is safe. A restart recovers the queue from SQLite.
+```sh
+git clone https://github.com/PSivaMallikarjun/orbit-agent.git
+cd orbit-agent
+python3 server.py
+```
 
-## Operating budget
+Open [the dashboard](http://127.0.0.1:8765/), paste a document and select **Queue job**. Expand the result under **Activity**. Keep the server running while the worker processes jobs. Closing the tab is safe. Restarting the server restores the queue from SQLite.
 
-Start with 20 simulated cents. Jobs pay 50 cents on completion and cost 10 cents per started 1,000 characters. The worker skips unaffordable jobs, prioritizes lower costs and rejects zero or negative margins. Try a 3,000-character document followed by a short one. The second job funds the first. The final balance is 80 cents.
+Run `python3 -m unittest test_agent` in a second terminal from the project directory. The simulator uses only the Python standard library.
+
+### Operating budget
+
+Start with 20 simulated cents. Jobs pay 50 cents on completion and cost 10 cents per started 1,000 characters. The worker skips unaffordable jobs, prioritizes lower costs and rejects zero or negative margins.
 
 GET /api returns the budget and recent results. POST /api accepts JSON such as `{"action":"queue","text":"Your document."}`. Other actions are pause, resume, fund (adds 100 demo cents) and reset (erases jobs and resets the ledger).
 
-## Limits and privacy
+### Limits and privacy
 
 This single-user local simulation has no authentication. Keep it on loopback. Queued documents and results reside in orbit.sqlite3. Completion clears the input field in the database. Previously stored browser-only data is separate. Reset is not secure erasure.
 
