@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Orbit — Summary studio</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#faf9f6;color:#201f20;font:16px/1.5 Arial,sans-serif}
+header,footer,.line,nav{display:flex;align-items:center;justify-content:space-between;gap:14px}
+header,footer{padding:22px 5vw}header{border-bottom:1px solid #dad9d4}
+strong{display:flex;align-items:center;gap:10px;font-size:29px;letter-spacing:-1.6px}
+.logo{display:inline-block;width:34px;height:24px;border:5px solid;border-radius:50%;transform:rotate(-35deg);position:relative}
+.logo:before{content:"";position:absolute;inset:-5px;border:4px solid;border-radius:50%;transform:rotate(70deg)}
+button{font:inherit;background:#201f20;color:white;border:none;border-radius:10px;padding:14px 22px;cursor:pointer;transition:transform .2s}button:hover{transform:translateY(-2px)}button:disabled{opacity:.5}
+.link{color:inherit;background:none;text-decoration:underline;text-underline-offset:4px;padding:5px;font-size:14px}
+.outline{background:transparent;color:inherit;border:1px solid;border-radius:30px;padding:9px 17px;font-size:14px}
+main{display:grid;grid-template-columns:1.1fr 1fr;padding:3vw 5vw;gap:6vw;min-height:calc(100svh - 174px)}
+article{align-self:center;padding:3vw 0 3vw 2vw}
+aside{position:relative;background:#d2c4ff;border-radius:26px;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;padding:30px}
+svg{width:100%;height:auto;max-height:48vh;overflow:visible}
+small,footer,span{font-size:14px}small{letter-spacing:.08em;font-weight:bold}
+h1{font-size:clamp(39px,4.6vw,78px);line-height:1.04;letter-spacing:-.055em;font-weight:500;margin:24px 0}
+p{color:#615e5b;max-width:470px;font-size:18px}
+textarea{width:100%;background:none;border:none;border-bottom:2px solid #393638;font:21px/1.4 inherit;font-family:inherit;font-size:20px;resize:vertical;padding:10px 0;margin-top:20px}
+textarea:focus{outline:none;border-color:#7352b1}
+.actions{display:flex;align-items:center;gap:16px;margin-top:30px;flex-wrap:wrap}
+.actions span{color:#666}
+aside b{display:block;font-size:clamp(23px,2.3vw,40px);font-weight:500;letter-spacing:-.04em}
+aside .line:last-child{border-top:1px solid #211c3338;padding-top:16px}
+#status{background:#ffffff85;padding:6px 13px;border-radius:25px}
+footer{border-top:1px solid #dad9d4;color:#625f5a}
+progress{accent-color:#292725;width:125px;height:7px}
+dialog{width:min(92%,540px);border:none;border-radius:20px;padding:28px;background:#faf9f6}dialog::backdrop{background:#18132866}
+details,.entry{border-top:1px solid #ccc;padding:14px 0}summary{cursor:pointer}
+#answer,details{overflow-wrap:anywhere}#answer{max-height:36vh;overflow:auto}#error{color:#953e31}
+[hidden]{display:none!important}
+@media(max-width:760px){main{grid-template-columns:1fr;gap:22px;padding:6vw}article{padding:4vw 0}aside{padding:19px}svg{height:185px}header{padding:15px 5vw}nav{gap:5px}header span{display:none}footer{flex-wrap:wrap}p{font-size:16px}}
+aside{background:#241e29;color:#fff;padding:clamp(15px,2vw,32px);min-width:0}
+#status{background:#ffffff19}
+aside .line:last-child{border-color:#ffffff33}
+.stage{container-type:inline-size;position:relative;aspect-ratio:1.13;width:100%;margin:auto;max-width:640px}
+.scene{position:absolute;inset:0;font-size:3.1cqw;perspective:180cqw}
+.scene:before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 45% 28% at 60% 28%,#be46fd,transparent),radial-gradient(ellipse 37% 19% at 33% 75%,#853fb6,transparent);filter:blur(3cqw)}
+.glass,.sheet{position:absolute;transform:rotateY(23deg) skewY(12deg);border:1px solid #ffffff40;border-radius:3cqw;box-shadow:0 2cqw 6cqw #13051e42;overflow:hidden}
+.glass{background:linear-gradient(125deg,#ffffff21,#ffffff05);backdrop-filter:blur(2cqw);padding:2.6cqw}
+.prompt{left:40%;top:6%;width:49%;height:26%;line-height:1.15;font-size:3.45cqw}
+.scene span,.scene small{font-size:2.6cqw}
+#typed{font-size:inherit}
+#typed:after{content:'|';color:#ebff80}
+.prompt .line{position:absolute;bottom:1.4cqw;left:3cqw;right:3cqw}
+.sheet{display:flex;top:28%;left:12%;width:64%;height:56%;background:#f9ffd9;color:#262222;transition:filter .4s}
+.paper{width:56%;padding:3cqw;z-index:1}
+.art{width:44%;background:linear-gradient(135deg,#ac8bff,#ffcbaf);display:grid;place-items:center;overflow:hidden}
+.art svg{width:155%;height:auto;max-height:none}
+.scene h3{font-size:3.35cqw;letter-spacing:-.04em;line-height:1.08;margin:2.2cqw 0}
+.scene button{display:block;text-align:left;padding:1cqw;font-size:2.65cqw;border:1px solid #322d2955;background:none;color:inherit;width:100%;border-radius:1cqw;margin-bottom:1cqw}
+.paper button[aria-pressed=true]{color:white;background:#514423}
+.graph{bottom:7%;left:1%;width:24%;pointer-events:none;background:#281832c9}
+.bars{height:11cqw;display:flex;justify-content:space-around;align-items:end;margin-top:1cqw}
+.bars i{width:1.6cqw;border-radius:2cqw;background:linear-gradient(#ef9aff,#9560ff);transition:height .6s}
+.offer{right:0;top:49%;width:25%;background:#302536ea}
+.offer button{background:#edff83;color:#241e29;text-align:center}
+.switch{justify-content:center;gap:3px;flex-wrap:wrap;margin:8px 0 18px}
+.switch button{font-size:14px;padding:6px 9px;color:white;background:none;border-radius:20px}
+.switch [aria-pressed=true]{background:#ffffff22}
+#motion{text-decoration:underline;text-underline-offset:3px}
+.building .sheet{filter:blur(1.3cqw)}
+.loading .paper:after{content:'';position:absolute;inset:30% 49% 34% 6%;background:linear-gradient(110deg,#b9b492 20%,white,#b9b492 70%);background-size:200%;mask:repeating-linear-gradient(#000 0 19%,transparent 20% 36%);animation:shine .65s linear infinite}
+.loading .paper>*:not(small){visibility:hidden}
+@keyframes shine{to{background-position:-200%}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+<header><strong><i class="logo"></i>Orbit</strong><nav><span>Browser simulator</span><button class="outline" id="activity">Activity</button></nav></header>
+<main><article>
+<small id="step">01 / 03 &nbsp; — &nbsp; DOCUMENT</small>
+<section id="start"><h1>What would you like to summarize?</h1>
+<p>Paste a document and Orbit will pick out up to two key sentences.</p>
+<textarea id="doc" aria-label="Document" placeholder="Type or paste your text here…" rows="3"></textarea>
+<div class="line"><button class="link" id="sample">Try an example</button><span id="count">0 characters</span></div>
+<div class="actions"><button id="next">Review job &nbsp;</button><span>Ctrl / ⌘ + Enter</span></div></section>
+<section id="review" hidden><h1>Does the job pay for itself?</h1><p id="explain"></p>
+<div class="line entry">Service income <b>+$0.50</b></div><div class="line entry">Compute cost <b id="quote"></b></div><div class="line entry">Net income <b id="net"></b></div>
+<div class="actions"><button id="send">Queue job</button><button class="link" id="back">Edit document</button></div></section>
+<section id="finish" hidden><h1 id="title">Job queued</h1><p id="answer" role="status"></p>
+<div class="actions"><button id="again">New document</button><button id="copy" class="link" hidden>Copy summary</button></div></section>
+<div id="error" role="alert"></div></article>
+<aside><div class="line"><small>SIMULATED USD</small><span id="status">Connecting</span></div>
+<div class="stage">
+<div class="scene">
+<div class="glass prompt"><span id="typed"></span><div class="line">✧ <span>Orbit studio</span></div></div>
+<div class="sheet">
+<div class="paper"><small>ORBIT / DEMO</small><h3 id="question"></h3><button id="choice0"></button><button id="choice1"></button></div>
+<div class="art">
+<svg viewBox="0 0 480 390" aria-hidden="true">
+<defs><radialGradient id="sun" cx=".3" cy=".24" r=".8"><stop stop-color="#ffe89c"/><stop offset=".55" stop-color="#ff8749"/><stop offset="1" stop-color="#ea4330"/></radialGradient>
+<path id="star" d="M0 -24 Q1 -1 20 0 Q1 1 0 24 Q-1 1 -20 0 Q-1 -1 0 -24"/></defs>
+<g transform="translate(240 196) rotate(-32)" stroke="#221b32" fill="none">
+<ellipse rx="244" ry="105" stroke-dasharray="4 6"/>
+<g id="rings"></g><circle r="94" fill="url(#sun)" stroke="none"/>
+<g id="front"></g><circle cx="-233" cy="31" r="12" fill="#241d32"/><circle cx="205" cy="-56" r="17" fill="#f8f5e7"/></g>
+<use href="#star" x="79" y="77"/><use href="#star" x="391" y="299"/><use href="#star" transform="translate(423 272) scale(.45)"/></svg></div></div>
+<div class="glass graph"><span id="metric"></span><div class="bars"><i></i><i></i><i></i><i></i><i></i></div></div>
+<div class="glass offer"><span>✉ Follow-up</span><h3 id="reply"></h3><button id="loadDemo">Use example</button></div>
+</div>
+</div>
+<nav class="switch"><button id="leads">Lead capture</button><button id="win">Win-back</button><button id="motion">Pause motion</button></nav>
+
+<div class="line"><div>Wallet<b id="balance">—</b></div><div>Earned<b id="earned">—</b></div><div>Compute<b id="cost">—</b></div></div></aside></main>
+<footer><nav><progress id="bar" max="3" value="1"></progress><span id="jobs"></span></nav><button id="power" class="link">Pause agent</button></footer>
+<dialog id="modal"><div class="line"><h2>Activity</h2><button class="outline" id="close">Close</button></div>
+<p>Demo credit and summaries stay in this browser. No crypto changes hands here.</p>
+<nav><button id="fund">Add $1 demo credit</button><button class="link" id="reset">Reset demo</button></nav><p id="credit"></p><div id="history"></div></dialog>
+<script src="engine.js"></script><script>
+const el=id=>document.getElementById(id),money=n=>'$'+(n/100).toFixed(2),doc=el('doc')
+for(let i=0;i<31;i++){
+ const r=52+i*1.5,x=165+48*Math.sin(i*Math.PI/30),y=i*2-30
+ el('rings').innerHTML+='<ellipse rx="'+x+'" ry="'+r+'" cy="'+y+'"/>'
+ el('front').innerHTML+='<path d="M-'+x+' '+y+'a'+x+' '+r+' 0 0 0 '+2*x+' 0"/>'
+}
+let state,waiting,version=0
+function show(i){
+ ;['start','review','finish'].forEach((id,j)=>el(id).hidden=i!==j)
+ el('bar').value=i+1
+ el('step').textContent='0'+(i+1)+' / 03   —   '+['DOCUMENT','REVIEW','RESULT'][i]
+ el('error').textContent=''
+}
+function draw(s){
+ for(const k of ['balance','earned','cost'])el(k).textContent=money(s[k])
+ const label=!s.on?'Paused':!s.pending?'Ready':s.affordable?'Working':'Low funds'
+ el('status').textContent='● '+label
+ el('power').textContent=s.on?'Pause agent':'Resume agent'
+ el('jobs').textContent=s.done+' completed · '+s.pending+' queued'
+ el('credit').textContent='Demo credit '+money(s.credit)+' · Latest 100 results'
+ if(waiting){
+ const job=s.log.find(j=>j.id===waiting)
+ el('title').textContent=job?'Your summary':label==='Ready'?'Check activity':'Job queued'
+ el('answer').textContent=job?job.output:!s.on?'Resume the agent below.':!s.affordable?'Open Activity to add demo credit, or submit a smaller job.':'Orbit is processing your document.'
+ el('copy').hidden=!job
+ if(job)waiting=null
+ }
+ if(state?.done!==s.done){
+ const h=el('history');h.replaceChildren()
+ for(const j of s.log){
+ const d=document.createElement('details'),t=document.createElement('summary')
+ t.textContent='Job '+j.id+' · Net +'+money(50-j.c)
+ d.append(t,j.output);h.append(d)
+ }}
+ state=s
+}
+async function sync(action){
+ const n=++version
+ try{
+ const data=operate(action,doc.value)
+ if(action==='queue'){waiting=data.job_id;show(2);el('copy').textContent='Copy summary'}
+ if(n===version)draw(data)
+ }catch{el('status').textContent='Offline';el('error').textContent='Browser storage unavailable. Check site permissions or clear space.'}
+}
+doc.oninput=()=>el('count').textContent=Array.from(doc.value.trim()).length+' characters'
+el('sample').onclick=()=>{doc.value='The city opened a new public library on Saturday. The library offers free workshops and evening study rooms. Volunteers planted trees nearby. Library staff expect the workshops to reach 500 students this year.';doc.oninput();doc.focus()}
+el('next').onclick=()=>{
+ const c=10*Math.ceil(Array.from(doc.value.trim()).length/1000)
+ if(!/[^.!?\s]/.test(doc.value)||c>=50){el('error').textContent='Enter a document of up to 4,000 characters for a positive margin.';return}
+ el('quote').textContent='−'+money(c);el('net').textContent='+'+money(50-c)
+ el('explain').textContent=c>state?.balance?'This job will wait until the simulated wallet has enough credit.':'The simulated fee covers the cost. Orbit keeps the difference for future jobs.'
+ show(1)
+}
+doc.onkeydown=e=>{if((e.ctrlKey||e.metaKey)&&e.key==='Enter')el('next').click()}
+el('back').onclick=()=>show(0)
+el('send').onclick=async()=>{el('send').disabled=true;await sync('queue');el('send').disabled=false}
+el('again').onclick=()=>{waiting=null;doc.value='';doc.oninput();show(0);doc.focus()}
+el('copy').onclick=async()=>{await navigator.clipboard.writeText(el('answer').textContent);el('copy').textContent='Copied'}
+el('activity').onclick=()=>el('modal').showModal()
+el('close').onclick=()=>el('modal').close()
+el('power').onclick=()=>sync(state?.on?'pause':'resume')
+el('fund').onclick=()=>sync('fund')
+el('reset').onclick=()=>{if(confirm('Erase all local jobs and reset demo credit?')){el('again').click();sync('reset');el('modal').close()}}
+sync();window.addEventListener("storage",()=>sync())
+const campaigns=[
+ ['Build a form to find new customers','What do you need?',['A quick demo','Pricing details'],['Book a free tour','Get a quote'],'New leads',[25,48,38,66,98]],
+ ['Win back cancelled subscribers','Why did you leave?',['Rarely used it','Too expensive'],['Try a guided tour','Save 20% today'],'Churn risk',[95,78,88,44,30]]
+]
+const stage=document.querySelector('.scene')
+let mode=0,choice=0,timer,typing,playing=!matchMedia('(prefers-reduced-motion: reduce)').matches
+function choose(i){
+ choice=i
+ for(let j=0;j<2;j++)el('choice'+j).setAttribute('aria-pressed',i===j)
+ el('reply').textContent=campaigns[mode][3][i]
+}
+function renderDemo(){
+ const [prompt,question,answers,,metric,levels]=campaigns[mode]
+ el('typed').textContent=prompt
+ el('question').textContent=question
+ el('metric').textContent=metric
+ document.querySelectorAll('.bars i').forEach((v,i)=>v.style.height=levels[i]+'%')
+ answers.forEach((a,i)=>el('choice'+i).textContent=a)
+ el('leads').setAttribute('aria-pressed',mode===0)
+ el('win').setAttribute('aria-pressed',mode===1)
+ el('motion').textContent=playing?'Pause motion':'Play motion'
+ choose(choice)
+}
+function cycle(){
+ clearTimeout(timer);clearInterval(typing)
+ stage.className='scene'
+ renderDemo()
+ if(!playing)return
+ timer=setTimeout(()=>{
+   mode=1-mode;choice=0
+   stage.classList.add('building')
+   let n=0
+   typing=setInterval(()=>{
+     el('typed').textContent=campaigns[mode][0].slice(0,++n)
+     if(n>=campaigns[mode][0].length){
+       clearInterval(typing);renderDemo();stage.className='scene loading'
+       timer=setTimeout(cycle,750)
+     }
+   },40)
+ },5500)
+}
+function stopDemo(){playing=false;cycle()}
+el('motion').onclick=()=>{playing=!playing;cycle()}
+;['leads','win'].forEach((id,i)=>{
+ el(id).onclick=()=>{mode=i;choice=0;stopDemo()}
+ el('choice'+i).onclick=()=>{stopDemo();choose(i)}
+})
+stage.addEventListener('focusin',stopDemo)
+el('loadDemo').onclick=()=>{
+ const [prompt,q,a,r]=campaigns[mode]
+ const example=prompt+'. The form asks, “'+q+'” The customer selected “'+a[choice]+'”. The suggested follow-up is “'+r[choice]+'”.'
+ if(doc.value.trim()&&!confirm('Replace the current document with the example?'))return
+ waiting=null;show(0);doc.value=example;doc.oninput();doc.focus()
+}
+cycle()
+</script></html>

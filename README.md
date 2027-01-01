@@ -162,3 +162,9 @@ Run one instance with a durable inference.sqlite3 file. Each customer transactio
 ### Deployment boundaries
 
 The optional signer runs inside the API process. The application cap cannot protect a stolen key. Before public mainnet use, isolate signing behind an independently enforced spending policy, protect the API with TLS, request limits and monitoring, verify the provider's payment and privacy terms, and validate buyer and seller settlement on testnet. The RPC check uses a mined receipt without waiting for finality. Provider receipts are not independently reconciled on-chain. Automated tests use mock network responses. No provider, customer acquisition, hosting subsidy or profitability is guaranteed.
+
+## Sites viewer
+
+The [private hosted viewer](https://orbit-summary-studio-psm.wildcape16.chatgpt.site) runs the standalone browser simulator in [viewer](viewer). It stores queued documents, the latest 100 results and simulated totals in browser storage. Use one tab at a time. Reset demo removes this browser's records. This version works without the Python service and has no access to wallet keys.
+
+Select Lead capture or Win-back, choose an answer and select Use example to summarize the illustrated campaign. These are interactive examples with illustrative charts. They do not collect leads or send emails. Pause motion stops cycling and reduced-motion preferences are respected.
