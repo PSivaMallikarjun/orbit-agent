@@ -170,3 +170,22 @@ The optional signer runs inside the API process. The application cap cannot prot
 The [public hosted viewer](https://orbit-summary-studio-psm.wildcape16.chatgpt.site) runs the standalone browser simulator in [viewer](viewer). It stores queued documents, the latest 100 results and simulated totals in browser storage. Use one tab at a time. Reset demo removes this browser's records. This version works without the Python service and has no access to wallet keys.
 
 Select Lead capture or Win-back, choose an answer and select Use example to summarize the illustrated campaign. These are interactive examples with illustrative charts. They do not collect leads or send emails. The viewer automatically runs example jobs while visible. Each job spends 10 demo cents and earns 50. Reduced-motion preferences are respected.
+
+## Solana and Proxies.sx operator tools
+
+These optional Python commands run on your own device, separately from the public viewer and the Base payment service. Install the updated requirements first. No credentials belong in the website or repository.
+
+| Command | Behavior |
+| --- | --- |
+| `python solana_agent.py quote` | Check live pricing, US peer stock and the Solana USDC challenge for 1 GB. Print the provider timestamp and checkout link. No order is placed. |
+| `python solana_agent.py new-wallet` | Create a fresh, unfunded Solana keypair once and print only the public address. |
+| `python solana_agent.py balance` | Read finalized SOL in lamports and USDC in millionths. Checks the 5 USDC target. Set ORBIT_SOLANA_ADDRESS for watch-only use. |
+| `python solana_agent.py register --owner-consent` | Register a device with a supplier SDK key in PROXIES_API_KEY. Requires informed device and network owner consent and an eligible supplier account. |
+| `python solana_agent.py earnings` | Read device earnings with the saved JWT, checking the payout wallet. An expired JWT requires renewal through the provider. |
+| `python research.py "How does peer eligibility work?"` | Ask Claude to select a provider document and summarize an excerpt via existing US peer bandwidth. Requires PROXY_USERNAME, PROXY_PASSWORD, ANTHROPIC_API_KEY and ORBIT_CLAUDE_MODEL. Running it consumes provider and model credits. |
+
+The local keypair and registration response are unencrypted files under ~/.orbit-private with owner-only permissions on Unix. Keep them on encrypted storage outside your checkout. Back up keys securely. Use a managed wallet for production. The provider's HTTP gateway uses proxy authentication over an unencrypted first hop. Use only on a trusted connection. Model requests go directly to Anthropic. The research command accepts only predefined public documentation sources.
+
+Read the [supplier terms and device requirements](https://agents.proxies.sx/peer/skill.md) before enrolling. Registration alone earns nothing. The provider excludes cloud hosting and datacenter IPs from paid traffic. The official peer runtime is separate and is not started here. Sharing makes a device an exit for third-party traffic. Review acceptable use, consent, revocation and payout settings first.
+
+SOL earnings, USDC balances and simulated browser dollars are separate. No automatic currency exchange, wallet funding, renewals or purchases occur. Proxies.sx uses a direct transfer receipt flow different from Orbit's Base x402 v2 middleware. Use the returned checkout only after reviewing the exact price. No live earnings or profitability have been verified.

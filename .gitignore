@@ -232,3 +232,7 @@ __pycache__/
 *.sqlite3*
 .venv/
 *.sqlite3*
+
+.agent_wallet.json
+*keypair*.json
+.peer*.json
