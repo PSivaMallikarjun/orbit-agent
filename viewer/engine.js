@@ -12,8 +12,18 @@ function operate(action,text){
   const s=(action!=='reset'&&JSON.parse(localStorage.getItem(key)))||
     {credit:20,on:true,cost:0,earned:0,done:0,queue:[],log:[],next:1}
   let job_id
-  if(action==='fund')s.credit+=100
-  if(action==='pause'||action==='resume')s.on=action==='resume'
+  s.on=true
+  const balance=()=>s.credit+s.earned-s.cost
+  if(action==='tick' && !s.running && Date.now()>=(s.nextRun||0) && balance()>=10){
+    s.running={id:s.next++,text,start:Date.now()}
+    s.cost+=10
+  }
+  if(action==='tick' && s.running && Date.now()-s.running.start>=2300){
+    const {id,text}=s.running
+    s.log.unshift({id,c:10,auto:true,output:summarize(text)})
+    s.running=null;s.nextRun=Date.now()+4700
+    s.done++;s.earned+=50
+  }
   if(action==='queue'){
     const c=10*Math.ceil(Array.from(text.trim()).length/1000)
     if(!/[^.!?\s]/.test(text)||c>=50)throw Error('Enter up to 4,000 characters.')
@@ -21,13 +31,13 @@ function operate(action,text){
     s.queue.push({id:job_id,c,text})
     s.queue.sort((a,b)=>a.c-b.c||a.id-b.id)
   }
-  const balance=()=>s.credit+s.earned-s.cost
-  if(s.on)while(s.queue.length&&s.queue[0].c<=balance()){
+  while(s.queue.length&&s.queue[0].c<=balance()){
     const {id,c,text}=s.queue.shift()
     s.log.unshift({id,c,output:summarize(text)})
     s.log.length=Math.min(s.log.length,100)
     s.done++;s.cost+=c;s.earned+=50
   }
+  s.log.length=Math.min(s.log.length,100)
   if(action)localStorage.setItem(key,JSON.stringify(s))
   return {...s,balance:balance(),pending:s.queue.length,affordable:s.queue[0]?.c<=balance(),job_id}
 }

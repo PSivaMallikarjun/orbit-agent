@@ -60,14 +60,15 @@ aside .line:last-child{border-color:#ffffff33}
 .switch{justify-content:center;gap:3px;flex-wrap:wrap;margin:8px 0 18px}
 .switch button{font-size:14px;padding:6px 9px;color:white;background:none;border-radius:20px}
 .switch [aria-pressed=true]{background:#ffffff22}
-#motion{text-decoration:underline;text-underline-offset:3px}
 .building .sheet{filter:blur(1.3cqw)}
 .loading .paper:after{content:'';position:absolute;inset:30% 49% 34% 6%;background:linear-gradient(110deg,#b9b492 20%,white,#b9b492 70%);background-size:200%;mask:repeating-linear-gradient(#000 0 19%,transparent 20% 36%);animation:shine .65s linear infinite}
 .loading .paper>*:not(small){visibility:hidden}
 @keyframes shine{to{background-position:-200%}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+#flow{color:#ebff97;font-size:16px;padding:8px 0 14px}
+@media(max-width:760px){aside{grid-row:1}.stage{max-width:365px}.switch{margin:4px 0}#flow{font-size:14px}}
 </style>
-<header><strong><i class="logo"></i>Orbit</strong><nav><span>Browser simulator</span><button class="outline" id="activity">Activity</button></nav></header>
+<header><strong><i class="logo"></i>Orbit</strong><nav><span>Automatic demo</span><button class="outline" id="activity">Activity</button></nav></header>
 <main><article>
 <small id="step">01 / 03 &nbsp; — &nbsp; DOCUMENT</small>
 <section id="start"><h1>What would you like to summarize?</h1>
@@ -81,7 +82,7 @@ aside .line:last-child{border-color:#ffffff33}
 <section id="finish" hidden><h1 id="title">Job queued</h1><p id="answer" role="status"></p>
 <div class="actions"><button id="again">New document</button><button id="copy" class="link" hidden>Copy summary</button></div></section>
 <div id="error" role="alert"></div></article>
-<aside><div class="line"><small>SIMULATED USD</small><span id="status">Connecting</span></div>
+<aside><div class="line"><small>DEMO · USD</small><span id="status">Connecting</span></div>
 <div class="stage">
 <div class="scene">
 <div class="glass prompt"><span id="typed"></span><div class="line">✧ <span>Orbit studio</span></div></div>
@@ -100,13 +101,13 @@ aside .line:last-child{border-color:#ffffff33}
 <div class="glass offer"><span>✉ Follow-up</span><h3 id="reply"></h3><button id="loadDemo">Use example</button></div>
 </div>
 </div>
-<nav class="switch"><button id="leads">Lead capture</button><button id="win">Win-back</button><button id="motion">Pause motion</button></nav>
+<nav class="switch"><button id="leads">Lead capture</button><button id="win">Win-back</button></nav>
 
-<div class="line"><div>Wallet<b id="balance">—</b></div><div>Earned<b id="earned">—</b></div><div>Compute<b id="cost">—</b></div></div></aside></main>
-<footer><nav><progress id="bar" max="3" value="1"></progress><span id="jobs"></span></nav><button id="power" class="link">Pause agent</button></footer>
+<div id="flow"></div><div class="line"><div>Wallet<b id="balance">—</b></div><div>Earned<b id="earned">—</b></div><div>Compute<b id="cost">—</b></div></div></aside></main>
+<footer><nav><progress id="bar" max="3" value="1"></progress><span id="jobs"></span></nav></footer>
 <dialog id="modal"><div class="line"><h2>Activity</h2><button class="outline" id="close">Close</button></div>
-<p>Demo credit and summaries stay in this browser. No crypto changes hands here.</p>
-<nav><button id="fund">Add $1 demo credit</button><button class="link" id="reset">Reset demo</button></nav><p id="credit"></p><div id="history"></div></dialog>
+<p>Automatic jobs run while this page is visible. Demo credit and summaries stay in this browser. No crypto changes hands here.</p>
+<nav><button class="link" id="reset">Reset demo</button></nav><p id="credit"></p><div id="history"></div></dialog>
 <script src="engine.js"></script><script>
 const el=id=>document.getElementById(id),money=n=>'$'+(n/100).toFixed(2),doc=el('doc')
 for(let i=0;i<31;i++){
@@ -123,15 +124,15 @@ function show(i){
 }
 function draw(s){
  for(const k of ['balance','earned','cost'])el(k).textContent=money(s[k])
- const label=!s.on?'Paused':!s.pending?'Ready':s.affordable?'Working':'Low funds'
+ const label=s.running?'Processing':'Running'
+ el('flow').textContent=s.running?'Job '+s.running.id+' · Compute paid −$0.10':s.log.length?'Job '+s.log[0].id+' · Received $0.50 · Net +'+money(50-s.log[0].c):'Finding the next job…'
  el('status').textContent='● '+label
- el('power').textContent=s.on?'Pause agent':'Resume agent'
  el('jobs').textContent=s.done+' completed · '+s.pending+' queued'
  el('credit').textContent='Demo credit '+money(s.credit)+' · Latest 100 results'
  if(waiting){
  const job=s.log.find(j=>j.id===waiting)
  el('title').textContent=job?'Your summary':label==='Ready'?'Check activity':'Job queued'
- el('answer').textContent=job?job.output:!s.on?'Resume the agent below.':!s.affordable?'Open Activity to add demo credit, or submit a smaller job.':'Orbit is processing your document.'
+ el('answer').textContent=job?job.output:!s.affordable?'The next automatic payment will fund this job.':'Orbit is processing your document.'
  el('copy').hidden=!job
  if(job)waiting=null
  }
@@ -139,7 +140,7 @@ function draw(s){
  const h=el('history');h.replaceChildren()
  for(const j of s.log){
  const d=document.createElement('details'),t=document.createElement('summary')
- t.textContent='Job '+j.id+' · Net +'+money(50-j.c)
+ t.textContent=(j.auto?'Automatic job ':'Job ')+j.id+' · Net +'+money(50-j.c)
  d.append(t,j.output);h.append(d)
  }}
  state=s
@@ -147,7 +148,7 @@ function draw(s){
 async function sync(action){
  const n=++version
  try{
- const data=operate(action,doc.value)
+ const data=operate(action,action==='tick'?campaigns[mode][0]+'. '+campaigns[mode][1]+' The customer chose '+campaigns[mode][2][choice]+'. Suggested response: '+campaigns[mode][3][choice]+'.':doc.value)
  if(action==='queue'){waiting=data.job_id;show(2);el('copy').textContent='Copy summary'}
  if(n===version)draw(data)
  }catch{el('status').textContent='Offline';el('error').textContent='Browser storage unavailable. Check site permissions or clear space.'}
@@ -168,8 +169,6 @@ el('again').onclick=()=>{waiting=null;doc.value='';doc.oninput();show(0);doc.foc
 el('copy').onclick=async()=>{await navigator.clipboard.writeText(el('answer').textContent);el('copy').textContent='Copied'}
 el('activity').onclick=()=>el('modal').showModal()
 el('close').onclick=()=>el('modal').close()
-el('power').onclick=()=>sync(state?.on?'pause':'resume')
-el('fund').onclick=()=>sync('fund')
 el('reset').onclick=()=>{if(confirm('Erase all local jobs and reset demo credit?')){el('again').click();sync('reset');el('modal').close()}}
 sync();window.addEventListener("storage",()=>sync())
 const campaigns=[
@@ -192,7 +191,6 @@ function renderDemo(){
  answers.forEach((a,i)=>el('choice'+i).textContent=a)
  el('leads').setAttribute('aria-pressed',mode===0)
  el('win').setAttribute('aria-pressed',mode===1)
- el('motion').textContent=playing?'Pause motion':'Play motion'
  choose(choice)
 }
 function cycle(){
@@ -214,7 +212,6 @@ function cycle(){
  },5500)
 }
 function stopDemo(){playing=false;cycle()}
-el('motion').onclick=()=>{playing=!playing;cycle()}
 ;['leads','win'].forEach((id,i)=>{
  el(id).onclick=()=>{mode=i;choice=0;stopDemo()}
  el('choice'+i).onclick=()=>{stopDemo();choose(i)}
@@ -227,4 +224,11 @@ el('loadDemo').onclick=()=>{
  waiting=null;show(0);doc.value=example;doc.oninput();doc.focus()
 }
 cycle()
+function tick(){
+ if(!document.hidden && (!state?.nextRun || Date.now()>=state.nextRun))sync('tick')
+}
+tick()
+setInterval(tick,500)
+document.addEventListener('visibilitychange',tick)
 </script></html>
+
