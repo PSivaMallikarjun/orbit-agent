@@ -1,0 +1,70 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Orbit · Agent console</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1060px;padding:28px 5%;background:#060c16;color:#eff7ff;font:15px/1.5 system-ui}header,section,.row{display:flex;justify-content:space-between;align-items:center;gap:12px}header{border-bottom:1px solid #203042;padding-bottom:20px}strong{font-size:20px}small,mark{font:12px monospace;color:#77dfff;letter-spacing:1px}mark{background:#10283c;padding:7px;border-radius:5px}h1{font-size:clamp(25px,4vw,39px);letter-spacing:-1px;margin:0}section{margin:30px 0 20px}button{background:#79dfff;color:#041325;padding:11px 17px;font-weight:bold;cursor:pointer;border:0;border-radius:8px}button:hover{filter:brightness(1.12)}#power{background:#17283d;color:white}article,.node{background:linear-gradient(125deg,#122238,#0a1423);border:1px solid #263d55;padding:21px;border-radius:14px}main{position:relative;height:360px;background:radial-gradient(ellipse,#10355b88,transparent 69%),radial-gradient(#253548 1px,transparent 1px) center/21px 21px;border:1px solid #203247;border-radius:17px}main:before{content:'';position:absolute;inset:16% 18% 12%;border:1px dashed #5596bb;border-radius:50%}.node{position:absolute;width:25%;bottom:10%;left:6%;border-color:#345878}.node b{display:block;font-size:26px}.company{top:6%;bottom:auto;left:37.5%}.wallet{left:auto;right:6%}aside{position:absolute;top:48%;left:50%;transform:translateX(-50%);text-align:center;color:#67f6cf}i{display:block;margin:0 auto 10px;width:82px;border-radius:50%;font:bold normal 44px/80px system-ui;color:white;background:radial-gradient(at top,#358bc3,#042342);box-shadow:0 0 45px #008cff88;border:1px solid #75ceff}footer{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:16px 0}textarea{width:100%;resize:vertical;background:#07111e;color:white;border:1px solid #314761;border-radius:7px;padding:13px;font:inherit;margin:15px 0}p,span{color:#a2b6ce;font-size:14px}details{border-top:1px solid #294057;padding:12px 0;overflow-wrap:anywhere}summary{cursor:pointer}#history{max-height:350px;overflow:auto;margin-top:15px}#reset{background:none;color:#abc3dc;padding:0}#result{overflow-wrap:anywhere}
+@media(max-width:700px){footer{grid-template-columns:1fr}.node{width:44%;left:4%;bottom:4%;padding:10px}.wallet{left:auto;right:4%}.company{top:4%;bottom:auto;left:28%}aside{top:35%}main{height:390px}.node b{font-size:21px}small{font-size:11px}}
+</style>
+<header><strong style="letter-spacing:3px">◉ ORBIT</strong><mark>SIMULATED USD</mark></header>
+<section><h1>Self-sustaining agent</h1><button id=power></button></section>
+<main>
+<div class="node company"><small>01 / COMPANY</small><b id=earned></b><span id=jobs></span></div>
+<div class="node wallet"><small>02 / WALLET</small><b id=balance></b><span>Available funds</span></div>
+<div class=node><small>03 / COMPUTE</small><b id=spent></b><span>Paid from wallet</span></div>
+<aside><i>A</i><div id=statusText></div></aside>
+</main>
+<footer>
+<article><strong>Summary service</strong><p>Paste a document. The agent selects up to two key sentences and accepts jobs that cover compute.</p>
+<textarea id=source rows=5 maxlength=20000 placeholder="Paste text here…" aria-label="Document"></textarea>
+<div class=row><span id=quote></span><button id=submitJob>Queue job</button></div><p id=result role=status></p></article>
+<article><div class=row><strong>Activity</strong><button id=reset>Reset demo</button></div><button id=fund style="margin-top:12px">Add $1 demo credit</button><div id=history></div></article>
+</footer>
+<span>Local demo · Starts with $0.20 in credit. Each completed job earns $0.50. Documents and summaries stay in this browser. Keep this page open to process the queue.</span>
+<script>
+const el=id=>document.getElementById(id),money=n=>'$'+(n/100).toFixed(2),key='orbit-v1'
+const fresh=()=>({credit:20,on:true,queue:[],log:[],cost:0})
+let s=JSON.parse(localStorage.getItem(key))||fresh()
+function summarize(t){
+ const sentences=t.match(/[^.!?\n]+[.!?]*/g)?.map(x=>x.trim()).filter(Boolean)||[]
+ const words=x=>x.toLowerCase().match(/[\p{L}\p{N}]{4,}/gu)||[]
+ const freq=new Map()
+ for(const w of words(t))freq.set(w,(freq.get(w)||0)+1)
+ return sentences.map((x,i)=>{const a=words(x);return {x,i,score:[...new Set(a)].reduce((v,w)=>v+freq.get(w),0)/Math.sqrt(a.length+1)}}).sort((a,b)=>b.score-a.score).slice(0,2).sort((a,b)=>a.i-b.i).map(a=>a.x).join(' ')
+}
+const cost=t=>10*Math.ceil(Math.max(t.length,1)/1000)
+const funds=()=>s.credit+s.log.length*50-s.cost
+function draw(){
+ localStorage.setItem(key,JSON.stringify(s))
+ el('earned').textContent=money(s.log.length*50)
+ el('jobs').textContent=s.log.length+' completed · '+s.queue.length+' queued'
+ el('spent').textContent=money(s.cost)
+ el('balance').textContent=money(funds())
+ el('power').textContent=s.on?'Pause':'Resume'
+ el('statusText').textContent=!s.on?'Paused':!s.queue.length?'● Ready':funds()<cost(s.queue[0])?'Low funds':'● Working'
+ const h=el('history');h.replaceChildren()
+ s.log.slice().reverse().forEach(({output,c},i)=>{
+ const d=document.createElement('details'),title=document.createElement('summary'),p=document.createElement('p')
+ title.textContent='Job '+(s.log.length-i)+' · +$0.50 income · −'+money(c)+' compute'
+ p.textContent=output;d.append(title,p);d.open=i===0;h.append(d)
+ })
+ h.append('Seed credit +'+money(s.credit)+'')
+}
+const input=el('source')
+input.oninput=()=>el('quote').textContent=money(cost(input.value.trim()))+' compute'
+el('submitJob').onclick=()=>{
+ const t=input.value.trim(),r=el('result')
+ if(!/[^.!?\s]/.test(t))return r.textContent='Enter a document first.'
+ if(cost(t)>=50)return r.textContent='Declined. Shorten to 4,000 characters for a positive margin.'
+ s.queue.push(t);input.value='';input.oninput();r.textContent='Queued.';draw()
+}
+el('power').onclick=()=>{s.on=!s.on;draw()}
+el("fund").onclick=()=>{s.credit+=100;draw()}
+el('reset').onclick=()=>{if(confirm('Clear all jobs and restore demo credit?')){s=fresh();el('result').textContent='';draw()}}
+setInterval(()=>{
+ if(!s.on||!s.queue.length)return
+ const t=s.queue[0],c=cost(t)
+ if(funds()<c)return
+ const output=summarize(t)
+ s.queue.shift();s.cost+=c;s.log.push({output,c})
+ el('result').textContent='Completed · '+money(50-c)+' net. See Activity for the summary.';draw()
+},1000)
+input.oninput();draw()
+</script></html>
