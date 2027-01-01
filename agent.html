@@ -17,54 +17,42 @@
 <div class=row><span id=quote></span><button id=submitJob>Queue job</button></div><p id=result role=status></p></article>
 <article><div class=row><strong>Activity</strong><button id=reset>Reset demo</button></div><button id=fund style="margin-top:12px">Add $1 demo credit</button><div id=history></div></article>
 </footer>
-<span>Local demo · Starts with $0.20 in credit. Each completed job earns $0.50. Documents and summaries stay in this browser. Keep this page open to process the queue.</span>
+<span>Local demo · Starts with $0.20 in credit. Each completed job earns $0.50. Python processes jobs in the background. SQLite stores results locally. Activity shows the latest 100 jobs.</span>
 <script>
-const el=id=>document.getElementById(id),money=n=>'$'+(n/100).toFixed(2),key='orbit-v1'
-const fresh=()=>({credit:20,on:true,queue:[],log:[],cost:0})
-let s=JSON.parse(localStorage.getItem(key))||fresh()
-function summarize(t){
- const sentences=t.match(/[^.!?\n]+[.!?]*/g)?.map(x=>x.trim()).filter(Boolean)||[]
- const words=x=>x.toLowerCase().match(/[\p{L}\p{N}]{4,}/gu)||[]
- const freq=new Map()
- for(const w of words(t))freq.set(w,(freq.get(w)||0)+1)
- return sentences.map((x,i)=>{const a=words(x);return {x,i,score:[...new Set(a)].reduce((v,w)=>v+freq.get(w),0)/Math.sqrt(a.length+1)}}).sort((a,b)=>b.score-a.score).slice(0,2).sort((a,b)=>a.i-b.i).map(a=>a.x).join(' ')
-}
-const cost=t=>10*Math.ceil(Math.max(t.length,1)/1000)
-const funds=()=>s.credit+s.log.length*50-s.cost
-function draw(){
- localStorage.setItem(key,JSON.stringify(s))
- el('earned').textContent=money(s.log.length*50)
- el('jobs').textContent=s.log.length+' completed · '+s.queue.length+' queued'
+const el=id=>document.getElementById(id),money=n=>'$'+(n/100).toFixed(2)
+let state, request=0
+function draw(s){
+ el('earned').textContent=money(s.earned)
+ el('jobs').textContent=s.done+' completed · '+s.pending+' queued'
  el('spent').textContent=money(s.cost)
- el('balance').textContent=money(funds())
+ el('balance').textContent=money(s.balance)
  el('power').textContent=s.on?'Pause':'Resume'
- el('statusText').textContent=!s.on?'Paused':!s.queue.length?'● Ready':funds()<cost(s.queue[0])?'Low funds':'● Working'
+ el('statusText').textContent=!s.on?'Paused':!s.pending?'● Ready':s.affordable?'● Working':'Low funds'
+ if(state?.done===s.done && state.credit===s.credit)return
  const h=el('history');h.replaceChildren()
- s.log.slice().reverse().forEach(({output,c},i)=>{
+ s.log.forEach(({output,c,id},i)=>{
  const d=document.createElement('details'),title=document.createElement('summary'),p=document.createElement('p')
- title.textContent='Job '+(s.log.length-i)+' · +$0.50 income · −'+money(c)+' compute'
+ title.textContent='Job '+id+' · +$0.50 income · −'+money(c)+' compute'
  p.textContent=output;d.append(title,p);d.open=i===0;h.append(d)
  })
- h.append('Seed credit +'+money(s.credit)+'')
+ h.append('Seed credit +'+money(s.credit))
 }
 const input=el('source')
-input.oninput=()=>el('quote').textContent=money(cost(input.value.trim()))+' compute'
-el('submitJob').onclick=()=>{
- const t=input.value.trim(),r=el('result')
- if(!/[^.!?\s]/.test(t))return r.textContent='Enter a document first.'
- if(cost(t)>=50)return r.textContent='Declined. Shorten to 4,000 characters for a positive margin.'
- s.queue.push(t);input.value='';input.oninput();r.textContent='Queued.';draw()
+input.oninput=()=>el('quote').textContent=money(10*Math.ceil(Array.from(input.value.trim()).length/1000))+' compute'
+async function sync(action){
+ const n=++request,text=input.value
+ try{
+ const response=await fetch('/api',action?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action,text:action==='queue'?text:undefined})}:{})
+ const data=await response.json()
+ if(!response.ok){el('result').textContent=data.error;return}
+ if(action==='queue'&&input.value===text){input.value='';input.oninput()}
+ if(action)el('result').textContent=action==='queue'?'Job submitted. Expand a result in Activity to read it.':''
+ if(n===request){draw(data);state=data}
+ }catch{el('statusText').textContent='Offline'}
 }
-el('power').onclick=()=>{s.on=!s.on;draw()}
-el("fund").onclick=()=>{s.credit+=100;draw()}
-el('reset').onclick=()=>{if(confirm('Clear all jobs and restore demo credit?')){s=fresh();el('result').textContent='';draw()}}
-setInterval(()=>{
- if(!s.on||!s.queue.length)return
- const t=s.queue[0],c=cost(t)
- if(funds()<c)return
- const output=summarize(t)
- s.queue.shift();s.cost+=c;s.log.push({output,c})
- el('result').textContent='Completed · '+money(50-c)+' net. See Activity for the summary.';draw()
-},1000)
-input.oninput();draw()
+el('submitJob').onclick=()=>sync('queue')
+el('power').onclick=()=>sync(state?.on?'pause':'resume')
+el('fund').onclick=()=>sync('fund')
+el('reset').onclick=()=>{if(confirm('Clear all jobs and restore demo credit?'))sync('reset')}
+input.oninput();sync();setInterval(()=>sync(),1500)
 </script></html>

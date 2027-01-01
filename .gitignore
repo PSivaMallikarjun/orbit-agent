@@ -4,3 +4,7 @@
 *.key
 credentials*.json
 secrets*.json
+
+__pycache__/
+*.sqlite3*
+.venv/
